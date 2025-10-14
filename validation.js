@@ -1,55 +1,81 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.querySelector("form");
+(function () {
+  const form = document.getElementById("signupForm");
+  const successBanner = document.getElementById("formSuccess");
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    let isValid = true;
+  const fields = {
+    username: document.getElementById("username"),
+    email: document.getElementById("email"),
+    password: document.getElementById("password"),
+    confirmPassword: document.getElementById("confirmPassword"),
+  };
 
-    // Clear previous errors
-    document.querySelectorAll(".error").forEach(e => e.textContent = "");
-    document.querySelectorAll("input").forEach(input => {
-      input.style.borderColor = "";
-    });
+  // Simple email pattern (for user validation)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-    // Username validation
-    const username = document.getElementById("username");
-    if (username.value.trim() === "") {
-      showError(username, "Username is required");
-      isValid = false;
-    }
+  function setValidity(input, isValid) {
+    input.classList.remove("is-valid", "is-invalid");
+    input.classList.add(isValid ? "is-valid" : "is-invalid");
+  }
 
-    // Email validation
-    const email = document.getElementById("email");
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email.value.trim())) {
-      showError(email, "Enter a valid email (e.g., joe@test.com)");
-      isValid = false;
-    }
+  function nonEmpty(value) {
+    return String(value || "").trim().length > 0;
+  }
 
-    // Password validation
-    const password = document.getElementById("password");
-    if (password.value.trim() === "") {
-      showError(password, "Password is required");
-      isValid = false;
-    }
+  function validateUsername() {
+    const ok = nonEmpty(fields.username.value);
+    setValidity(fields.username, ok);
+    return ok;
+  }
 
-    // Confirm password validation
-    const confirmPassword = document.getElementById("confirmPassword");
-    if (password.value !== confirmPassword.value) {
-      showError(confirmPassword, "Passwords must match");
-      isValid = false;
-    }
+  function validateEmail() {
+    const value = fields.email.value.trim();
+    const ok = nonEmpty(value) && emailRegex.test(value);
+    setValidity(fields.email, ok);
+    return ok;
+  }
 
-    if (isValid) {
-      form.submit();
+  function validatePassword() {
+    const ok = nonEmpty(fields.password.value);
+    setValidity(fields.password, ok);
+    return ok;
+  }
+
+  function validateConfirmPassword() {
+    const ok =
+      nonEmpty(fields.confirmPassword.value) &&
+      fields.confirmPassword.value === fields.password.value;
+    setValidity(fields.confirmPassword, ok);
+    return ok;
+  }
+
+  // Live validation
+  fields.username.addEventListener("input", validateUsername);
+  fields.email.addEventListener("input", validateEmail);
+  fields.password.addEventListener("input", () => {
+    validatePassword();
+    if (fields.confirmPassword.value) validateConfirmPassword();
+  });
+  fields.confirmPassword.addEventListener("input", validateConfirmPassword);
+
+  // On form submit
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const allValid = [
+      validateUsername(),
+      validateEmail(),
+      validatePassword(),
+      validateConfirmPassword(),
+    ].every(Boolean);
+
+    if (allValid) {
+      successBanner.classList.remove("d-none");
+    } else {
+      successBanner.classList.add("d-none");
+      const firstInvalid = Object.values(fields).find((el) =>
+        el.classList.contains("is-invalid")
+      );
+      if (firstInvalid) firstInvalid.focus();
     }
   });
-
-  function showError(input, message) {
-    input.style.borderColor = "red";
-    let errorSpan = input.nextElementSibling;
-    if (errorSpan && errorSpan.classList.contains("error")) {
-      errorSpan.textContent = message;
-    }
-  }
-});
+})();
