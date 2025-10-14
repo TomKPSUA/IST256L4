@@ -64,3 +64,8 @@ footer a {
     color: white;
     text-decoration: none;
 }
+
+/* Highlight invalid Bootstrap inputs with a thicker red border */
+.is-invalid {
+  border-width: 2px;
+}
